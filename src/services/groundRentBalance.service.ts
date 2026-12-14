@@ -1,4 +1,4 @@
-import { Transaction } from "sequelize";
+import { Transaction, Op } from "sequelize";
 import { db } from "../db"; // Adjust to your Sequelize instance
 
 
@@ -111,7 +111,23 @@ export const getGroundRentBalance = async ({
     // Only the current billing year's penalty is included.
     const totalPayableKobo =
         totalOutstandingKobo + currentPenaltyKobo;
+    // Calculate unused credit available for future ground rent.
+    const credits = await db.GroundRentCredit.findAll({
+        where: {
+            file_id: fileId,
+            remaining_amount: {
+                [Op.gt]: "0",
+            },
+        },
+        attributes: ["remaining_amount"],
+        transaction,
+    });
 
+    const availableCreditKobo = credits.reduce(
+        (total, credit) =>
+            total + toKobo(credit.remaining_amount),
+        0n
+    );
     return {
         file_id: fileId,
         billing_year: billingYear,
@@ -125,7 +141,7 @@ export const getGroundRentBalance = async ({
 
         ground_rent_cleared: totalOutstandingKobo === 0n,
         eligible_for_regrant: totalOutstandingKobo === 0n,
-
+        available_credit: fromKobo(availableCreditKobo),
         rent_years: rentYears,
     };
 };

@@ -20,7 +20,7 @@ export const searchFilesService = async (params: FileSearchParams) => {
         page = 1,
         limit = 10,
     } = params;
-
+    console.log("searchFilesService params:", params);
     const where: WhereOptions = {
         ...(search?.trim()
             ? {

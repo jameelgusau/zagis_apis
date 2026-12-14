@@ -62,7 +62,35 @@ export const verifyGroundRentYearServices = async (
       if (!file) {
         throw "Property file not found."
       }
+      // Retrieve the property's ORIGINAL grant.
+      const originalGrant = await db.FileGrant.findOne({
+        where: {
+          file_id: fileId,
+          grant_type: "ORIGINAL",
+        },
+        transaction,
+        lock: transaction.LOCK.UPDATE,
+      });
 
+      if (!originalGrant) {
+        throw "Original grant record is missing for this property. Verification cannot continue.";
+      }
+
+      const commencementDate = String(originalGrant.commencement_date);
+      const commencementYear = Number(commencementDate.slice(0, 4));
+
+      if (
+        !/^\d{4}-\d{2}-\d{2}$/.test(commencementDate) ||
+        !Number.isInteger(commencementYear) ||
+        commencementYear < 1900 ||
+        commencementYear > currentYear
+      ) {
+        throw "The original grant commencement date is invalid.";
+      }
+
+      if (rentYear < commencementYear) {
+        throw `Rent year cannot be earlier than the original grant commencement year (${commencementYear}).`;
+      }
       // Lock the existing status row, if present.
       let yearStatus = await db.GroundRentYearStatus.findOne({
         where: {
@@ -93,8 +121,8 @@ export const verifyGroundRentYearServices = async (
         yearStatus.verified_at
       ) {
         throw `Rent year ${rentYear} is already verified as ${yearStatus.status}. ` +
-            "Use a separate, authorized correction process to change it."
-        
+        "Use a separate, authorized correction process to change it."
+
       }
 
       let verifiedPaymentYear: any = null;
@@ -125,13 +153,13 @@ export const verifyGroundRentYearServices = async (
 
         if (!verifiedPaymentYear) {
           throw "The selected historical receipt does not belong to this property " +
-              `or does not cover rent year ${rentYear}.`
-          
+          `or does not cover rent year ${rentYear}.`
+
         }
 
         if (verifiedPaymentYear.verified) {
           throw "This receipt-year record has already been verified."
-        
+
         }
 
         await verifiedPaymentYear.update(

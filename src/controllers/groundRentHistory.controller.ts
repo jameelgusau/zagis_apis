@@ -1,12 +1,8 @@
 
 import { Request, Response, NextFunction } from "express";
-// import Joi from "joi";
-// import validateRequest from "../middlewares/validate-request";
 import { getGroundRentHistory as getGroundRentHistoryService } from "../services/groundRentHistory.service";
 
-// const GetGroundRentHistorySchema = Joi.object({
-//   fileId: Joi.string().uuid().required(),
-// });
+
 
 export const getGroundRentHistory = async (
   req: Request,

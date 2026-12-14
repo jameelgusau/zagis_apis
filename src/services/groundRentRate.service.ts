@@ -10,6 +10,32 @@ interface CreateGroundRentRateInput {
     effective_to?: string | null;
 }
 
+type GroundRentRateJSON = {
+    id: string;
+    lga_id: string;
+    purpose_id: string;
+    rate_per_sqm: number;
+    effective_from: Date;
+    effective_to: Date | null;
+
+    lga?: {
+        id: string;
+        name: string;
+        zone_id: string;
+        zone?: {
+            id: string;
+            name: string;
+        };
+    };
+
+    purpose?: {
+        id: string;
+        purpose_name: string;
+        lease_years: number;
+        landuse_id: string;
+    };
+};
+
 interface UpdateGroundRentRateInput extends CreateGroundRentRateInput {
     rate_id: string;
 }
@@ -224,7 +250,7 @@ export const getAllGroundRentRatesService = async (
             year < 1900 ||
             year > 9999
         ) {
-            throw "Invalid effective_year";
+            throw new Error("Invalid effective_year");
         }
 
         const yearStart = `${year}-01-01`;
@@ -239,7 +265,8 @@ export const getAllGroundRentRatesService = async (
         });
     }
 
-    return db.GroundRentRate.findAll({
+    // Add await here
+    const rates = await db.GroundRentRate.findAll({
         where,
         include: [
             {
@@ -263,6 +290,23 @@ export const getAllGroundRentRatesService = async (
             ["effective_from", "DESC"],
             ["created_at", "DESC"],
         ],
+    });
+
+    return rates.map((rate) => {
+        const data = rate.toJSON() as GroundRentRateJSON;
+        // console.log(data)
+        return {
+            ...data,
+            lga_name: data.lga?.name,
+            zone_id: data.lga?.zone_id,
+            zone_name: data.lga?.zone?.name,
+            purpose_name: data.purpose?.purpose_name,
+            lease_years: data.purpose?.lease_years,
+            landuse_id: data.purpose?.landuse_id,
+
+            lga: undefined,
+            purpose: undefined,
+        };
     });
 };
 

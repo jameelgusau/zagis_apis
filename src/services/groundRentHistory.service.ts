@@ -10,6 +10,13 @@ export const getGroundRentHistory = async ({
 }: GetGroundRentHistoryInput) => {
   const file = await db.File.findByPk(fileId, {
     attributes: ["id", "cofo_number", "title_holder_name"],
+    include: [
+      {
+        model: db.FileGrant,
+        as: "grants",
+        required: false,
+      },
+    ],
   });
 
   if (!file) {
@@ -38,11 +45,17 @@ export const getGroundRentHistory = async ({
     }),
   ]);
 
+  const originalGrant = (file as any).grants?.find(
+    (grant: any) => grant.grant_type === "ORIGINAL"
+  );
+
   return {
     file: {
       id: file.id,
       cofo_number: file.cofo_number,
       title_holder_name: file.title_holder_name,
+      commencement_date: originalGrant?.commencement_date ?? null,
+      expiry_date: originalGrant?.expiry_date ?? null,
     },
 
     payments: payments.map((payment: any) => ({

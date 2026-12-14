@@ -34,7 +34,19 @@ import { bulkImportFiles } from "../controllers/bulkFileImport.controller";
 import { getFileDetails } from '../controllers/fileDetails.controller';
 import { searchFiles } from '../controllers/fileSearch.controller';
 import { updateBasicFile,  updateBasicFileSchema, updateFileArea, updateFilePurpose, updateFilePurposeSchema, updateFileAreaSchema } from '../controllers/fileUpdate.controller';
+import {
+    GroundRentBalanceSchema,
+    getGroundRentBalanceController,
+} from "../controllers/groundRentBalance.controller";
+import {
+    RecordGroundRentPaymentSchema,
+    recordGroundRentPaymentController,
+} from "../controllers/groundRentPayment.controller";
 
+import {
+  getGroundRentAssessmentHistory,
+  getGroundRentAssessmentHistorySchema,
+} from "../controllers/groundRentAssessmentHistory.controller";
 
 const router = express.Router();
 
@@ -175,5 +187,26 @@ router.patch(
   updateFileArea
 );
 
+
+router.get(
+    "/ground-rent-balance/:fileId",
+    authorize(),
+    GroundRentBalanceSchema,
+    getGroundRentBalanceController
+);
+
+router.post(
+    "/ground-rent-payment",
+    authorize(Roles.admin),
+    RecordGroundRentPaymentSchema,
+    recordGroundRentPaymentController
+);
+
+router.get(
+  "/assessments/history/:fileId",
+  authorize(),
+  // getGroundRentAssessmentHistorySchema,
+  getGroundRentAssessmentHistory
+);
 
 export default router

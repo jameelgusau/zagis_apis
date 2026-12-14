@@ -1,7 +1,8 @@
 import { db } from "../db";
-import { File } from "../models/file.model";
 
 export const getFileDetailsService = async (fileId: string) => {
+   console.log(fileId, "fileIds")
+   
     const file = await db.File.findByPk(fileId, {
         include: [
             {

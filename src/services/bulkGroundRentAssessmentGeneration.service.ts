@@ -24,6 +24,9 @@ const isExpectedSkip = (message: string): boolean => {
     "valid property area",
     "must have an LGA and purpose",
     "property file not found",
+    "Original grant is missing for this property.",
+    "Assessment year cannot be earlier than the original grant commencement year",
+    "Original grant commencement date is invalid.",
   ];
 
   return expectedConditions.some((condition) =>
@@ -53,7 +56,7 @@ export const bulkGenerateGroundRentAssessments = async ({
       fileIds.some((id) => typeof id !== "string" || !id.trim()))
   ) {
     throw "fileIds must be a non-empty array of property file IDs when provided."
-    
+
   }
 
   const uniqueFileIds = fileIds
@@ -62,14 +65,14 @@ export const bulkGenerateGroundRentAssessments = async ({
 
   const files = uniqueFileIds
     ? await db.File.findAll({
-        attributes: ["id"],
-        where: { id: uniqueFileIds },
-        raw: true,
-      })
+      attributes: ["id"],
+      where: { id: uniqueFileIds },
+      raw: true,
+    })
     : await db.File.findAll({
-        attributes: ["id"],
-        raw: true,
-      });
+      attributes: ["id"],
+      raw: true,
+    });
 
   const foundIds = new Set(files.map((file: any) => file.id));
 

@@ -40,7 +40,25 @@ export const generateGroundRentAssessment = async ({
       if (!file) {
         throw "Property file not found."
       }
+      const originalGrant = file.grants?.find(
+        (grant) => grant.grant_type === "ORIGINAL"
+      );
 
+      if (!originalGrant) {
+        throw new Error(
+          "Original grant is missing for this property."
+        );
+      }
+
+      const originalCommencementYear = Number(
+        String(originalGrant.commencement_date).slice(0, 4)
+      );
+
+      if (rentYear < originalCommencementYear) {
+        throw new Error(
+          `Assessment year cannot be earlier than the original grant commencement year (${originalCommencementYear}).`
+        );
+      }
       const yearStart = new Date(Date.UTC(rentYear, 0, 1));
       const yearEnd = new Date(Date.UTC(rentYear, 11, 31));
 
@@ -65,7 +83,7 @@ export const generateGroundRentAssessment = async ({
 
       if (!grant) {
         throw `No active grant exists for rent year ${rentYear}.`
-    
+
       }
 
       // Resolve the latest area history applicable on 31 December.
@@ -111,7 +129,7 @@ export const generateGroundRentAssessment = async ({
 
       if (!lgaId || !purposeId) {
         throw "The property must have an LGA and purpose configured."
-    
+
       }
 
       // The applicable annual rate must be active on 1 January.
@@ -131,7 +149,7 @@ export const generateGroundRentAssessment = async ({
 
       if (!rate) {
         throw `Ground-rent rate not configured for LGA, purpose, and rent year ${rentYear}.`
-        
+
       }
 
       // Do not generate a duplicate item for the same property and year.
@@ -151,7 +169,7 @@ export const generateGroundRentAssessment = async ({
 
       if (existingItem) {
         throw `An assessment already exists for rent year ${rentYear}.`
-        
+
       }
 
       const ratePerSqm = Number(rate.rate_per_sqm);
@@ -167,7 +185,7 @@ export const generateGroundRentAssessment = async ({
         {
           file_id: fileId,
           calculation_date: new Date(),
-          commencement_date: grant.commencement_date,
+          commencement_date: new Date(grant.commencement_date),
           area_sqm: areaSqm.toString(),
           total_amount: amount,
         },

@@ -12,10 +12,10 @@ interface PreviewResult {
   cofo_number?: string | null;
   title_holder_name?: string | null;
   status:
-    | "ELIGIBLE"
-    | "ALREADY_GENERATED"
-    | "NEEDS_ATTENTION"
-    | "ERROR";
+  | "ELIGIBLE"
+  | "ALREADY_GENERATED"
+  | "NEEDS_ATTENTION"
+  | "ERROR";
   area_sqm?: number;
   purpose_id?: string | null;
   lga_id?: string | null;
@@ -36,7 +36,7 @@ export const previewBulkGroundRentAssessments = async ({
     rentYear > currentYear
   ) {
     throw `Rent year must be between 1900 and ${currentYear}.`
-    
+
   }
 
   if (
@@ -114,6 +114,7 @@ export const previewBulkGroundRentAssessments = async ({
           include: [
             {
               model: db.GroundRentAssessment,
+              as: "assessment",
               required: true,
               where: { file_id: fileRecord.id },
             },
@@ -125,6 +126,48 @@ export const previewBulkGroundRentAssessments = async ({
         result.reasons.push(
           `An assessment already exists for ${rentYear}.`
         );
+        results.push(result);
+        continue;
+      }
+      // Ensure the property has an ORIGINAL grant.
+      const originalGrant = file.grants?.find(
+        (grant: any) => grant.grant_type === "ORIGINAL"
+      );
+
+      if (!originalGrant) {
+        result.status = "NEEDS_ATTENTION";
+        result.reasons.push(
+          "Original grant is missing for this property."
+        );
+
+        results.push(result);
+        continue;
+      }
+
+      // Assessment cannot precede the ORIGINAL grant commencement year.
+      const originalCommencementDate = new Date(
+        originalGrant.commencement_date
+      );
+
+      if (Number.isNaN(originalCommencementDate.getTime())) {
+        result.status = "NEEDS_ATTENTION";
+        result.reasons.push(
+          "Original grant commencement date is invalid."
+        );
+
+        results.push(result);
+        continue;
+      }
+
+      const originalCommencementYear =
+        originalCommencementDate.getUTCFullYear();
+
+      if (rentYear < originalCommencementYear) {
+        result.status = "NEEDS_ATTENTION";
+        result.reasons.push(
+          `Assessment year cannot be earlier than the original grant commencement year (${originalCommencementYear}).`
+        );
+
         results.push(result);
         continue;
       }
