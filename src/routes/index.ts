@@ -210,3 +210,4 @@ router.get(
 );
 
 export default router
+//Validation error: "lga_id" is required, "area_sqm" is required, "commencement_date" is required, "expiry_date" is required

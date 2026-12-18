@@ -27,7 +27,7 @@ export class Record extends Model<
     declare updated_by: ForeignKey<Account["id"]> | null;
     declare serial_number: number | null;
     declare collected: "Yes" | "No" | null;
-    declare certificate_type: "Certificate" | "Letter of Grant" | "Temporary" | null
+    declare certificate_type: "Certificate" | "Letter of Grant" | "Application" | null
     declare file_id: ForeignKey<File["id"]>;
     declare file: NonAttribute<File>;
     declare getFile: BelongsToGetAssociationMixin<File>;
@@ -52,7 +52,7 @@ export const initRecordModel = (sequelize: Sequelize) => {
             defaultValue: "No",
         },
         certificate_type: {
-            type: DataTypes.ENUM("Certificate", "Letter of Grant", "Temporary"), allowNull: true,
+            type: DataTypes.ENUM("Certificate", "Letter of Grant", "Application"), allowNull: true,
             defaultValue: null,
         },
         created_by: {

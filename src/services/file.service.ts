@@ -23,7 +23,7 @@ export interface FileAttributes {
     volume_number?: number | null;
     serial_number?: number | null;
 
-    certificate_type?: "Certificate" | "Letter of Grant" | "Temporary" | null;
+    certificate_type?: "Certificate" | "Letter of Grant" | "Application" | null;
     collected?: "Yes" | "No" | null;
 
     created_by: string;
@@ -57,6 +57,17 @@ const toDate = (value?: string | Date | null): string | null => {
     }
 
     return date;
+};
+
+const calculateExpiryDate = (
+    commencementDate: string,
+    leaseYears: number
+): string => {
+    const date = new Date(`${commencementDate}T00:00:00.000Z`);
+
+    date.setUTCFullYear(date.getUTCFullYear() + leaseYears);
+
+    return date.toISOString().split("T")[0];
 };
 
 interface Extern {
@@ -122,6 +133,16 @@ export const fileService = async (params: FileAttributes) => {
         );
 
         const commencementDate = toDate(params.commencement_date)!;
+        const purpose = await db.Purpose.findByPk(params.purpose_id);
+
+        if (!purpose) {
+            throw new Error("Property purpose not found");
+        }
+
+        const expiryDate = calculateExpiryDate(
+            commencementDate,
+            purpose.lease_years
+        );
 
         // 3. Create original grant
         const grant = await db.FileGrant.create(
@@ -129,7 +150,7 @@ export const fileService = async (params: FileAttributes) => {
                 file_id: file.id,
                 grant_type: "ORIGINAL",
                 commencement_date: commencementDate,
-                expiry_date: toDate(params.expiry_date)!,
+                  expiry_date: expiryDate
             },
             { transaction }
         );

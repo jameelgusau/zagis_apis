@@ -63,7 +63,7 @@ export const downloadBulkFileTemplate = (
       ["3. Use valid UUIDs for landuse_id, purpose_id and lga_id."],
       ["4. Dates must use YYYY-MM-DD format."],
       ["5. area_sqm must be a positive number."],
-      ["6. certificate_type: Certificate, Letter of Grant or Temporary."],
+      ["6. certificate_type: Certificate, Letter of Grant or Application."],
       ["7. collected: Yes or No."],
       [""],
       ["Required columns"],

@@ -58,7 +58,7 @@ const bulkFileSchema = Joi.object({
     serial_number: Joi.number().integer().positive().allow(null).optional(),
 
     certificate_type: Joi.string()
-        .valid("Certificate", "Letter of Grant", "Temporary")
+        .valid("Certificate", "Letter of Grant", "Application")
         .allow(null)
         .optional(),
 

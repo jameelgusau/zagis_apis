@@ -27,10 +27,6 @@ export const FileSchema = (
 
         // Original grant
         commencement_date: Joi.date().iso().required(),
-        expiry_date: Joi.date()
-            .iso()
-            .greater(Joi.ref("commencement_date"))
-            .required(),
 
         // Record details
         page_number: Joi.number().integer().positive().allow(null).optional(),
@@ -42,7 +38,7 @@ export const FileSchema = (
         collection_date: Joi.date().iso().allow("", null).optional(),
 
         certificate_type: Joi.string()
-            .valid("Certificate", "Letter of Grant", "Temporary")
+            .valid("Certificate", "Letter of Grant", "Application")
             .allow(null)
             .optional(),
 
@@ -107,7 +103,7 @@ export const updateFileSchema = (req: Request, res: Response, next: NextFunction
         execution_date: Joi.date().empty("").allow(null).optional(),
         collection_date: Joi.date().empty("").allow(null).optional(),
         certificate_type: Joi.string()
-            .valid("Certificate", "Letter of Grant", "Temporary")
+            .valid("Certificate", "Letter of Grant", "Application")
             .allow(null)
             .optional(),
         collected: Joi.string()
